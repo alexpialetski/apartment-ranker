@@ -48,6 +48,8 @@ function formatListedAt(d: Date | null): string {
 	});
 }
 
+const NEW_THRESHOLD_MS = 3 * 24 * 60 * 60 * 1000;
+
 function flatLine(flat: {
 	price: number | null;
 	pricePerSqm: number | null;
@@ -76,10 +78,12 @@ function buildHtml(
 				realtUrl: string;
 				archived: boolean;
 				imageUrl: string | null;
+				createdAt: Date;
 			} & Parameters<typeof flatLine>[0]
 		>;
 	}>,
 ): string {
+	const now = Date.now();
 	const sections = ranked
 		.map(
 			({ band, flats }) => `
@@ -87,11 +91,14 @@ function buildHtml(
       <h2>${escapeHtml(band)}</h2>
       <ul>
         ${flats
-					.map(
-						(flat, index) => `
+					.map((flat, index) => {
+						const addedAt = new Date(flat.createdAt).getTime();
+						const isNew = now - addedAt < NEW_THRESHOLD_MS;
+						return `
           <li class="card-row">
             <span class="index">${index + 1}</span>
             <div class="card">
+              ${isNew ? '<span class="new">New</span>' : ""}
               ${flat.archived ? '<span class="archived">Archived</span>' : ""}
               ${flat.imageUrl ? `<img src="${escapeHtml(flat.imageUrl)}" alt="" width="128" height="96" loading="lazy" />` : ""}
               <div class="details">
@@ -100,8 +107,8 @@ function buildHtml(
                 <a href="${escapeHtml(flat.realtUrl)}" target="_blank" rel="noopener noreferrer">Open on Realt</a>
               </div>
             </div>
-          </li>`,
-					)
+          </li>`;
+					})
 					.join("")}
       </ul>
     </section>`,
@@ -115,20 +122,21 @@ function buildHtml(
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Rank – Apartment Ranker</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 0 auto; padding: 2rem; background: #1a1a1a; color: #e5e5e5; }
+    body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 0 auto; padding: 2rem; background: #faf9f7; color: #1c1917; }
     h1 { font-size: 1.875rem; font-weight: 800; margin-bottom: 2rem; }
     h2 { font-size: 1.25rem; font-weight: 600; margin: 1rem 0 0.75rem; }
     ul { list-style: none; padding: 0; margin: 0; }
     .card-row { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.75rem; }
-    .index { width: 1.5rem; text-align: right; font-size: 0.875rem; color: #a3a3a3; flex-shrink: 0; }
-    .card { flex: 1; border: 1px solid #404040; border-radius: 0.5rem; padding: 1rem; background: #262626; }
-    .archived { display: inline-block; background: rgba(245,158,11,0.2); color: #f59e0b; padding: 0.125rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; margin-bottom: 0.5rem; }
+    .index { width: 1.5rem; text-align: right; font-size: 0.875rem; color: #78716c; flex-shrink: 0; }
+    .card { flex: 1; border: 1px solid #e7e5e1; border-radius: 0.5rem; padding: 1rem; background: #ffffff; }
+    .new { display: inline-block; background: rgba(16,185,129,0.2); color: #047857; padding: 0.125rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; margin-bottom: 0.5rem; margin-right: 0.25rem; }
+    .archived { display: inline-block; background: rgba(245,158,11,0.2); color: #b45309; padding: 0.125rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; margin-bottom: 0.5rem; }
     .card img { border-radius: 0.375rem; margin-bottom: 0.75rem; object-fit: cover; }
     .details .price { font-weight: 600; }
-    .details .meta { font-size: 0.875rem; color: #a3a3a3; margin: 0.25rem 0; }
-    .details a { display: inline-block; margin-top: 0.75rem; padding: 0.375rem 0.75rem; background: #404040; color: #e5e5e5; border-radius: 0.25rem; font-size: 0.875rem; text-decoration: none; }
-    .details a:hover { background: #525252; }
-    .empty { color: #a3a3a3; }
+    .details .meta { font-size: 0.875rem; color: #57534e; margin: 0.25rem 0; }
+    .details a { display: inline-block; margin-top: 0.75rem; padding: 0.375rem 0.75rem; background: #ccfbf1; color: #0f766e; border-radius: 0.25rem; font-size: 0.875rem; text-decoration: none; }
+    .details a:hover { background: #99f6e4; }
+    .empty { color: #57534e; }
   </style>
 </head>
 <body>

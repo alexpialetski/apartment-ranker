@@ -48,11 +48,17 @@ Smart comparison and ranking of flats (Realt.by) in Minsk. Add apartments by URL
    - App: [http://localhost:3000](http://localhost:3000).
    - The BullMQ worker runs in the same process (started via `instrumentation.ts`). Add a Realt.by listing URL on the Add & List screen to enqueue a scrape job and see cards update when the worker finishes.
 
+### Static export (e.g. GitHub Pages)
+
+- **`npm run build:rank`** — Exports the current ranked list from the local DB to a single HTML file in `out/` (no Next.js runtime). Uses `.env` for `DATABASE_URL` and `REDIS_URL`.
+- **`npm run deploy:rank`** — Runs `build:rank` then deploys `out/` to the `gh-pages` branch with `gh-pages`. Handy for publishing a read-only rank snapshot.
+
 ### Other commands
 
 - `npm run build` — Production build (requires `REDIS_URL` in env).
 - `npm run db:studio` — Open Drizzle Studio to inspect the SQLite DB.
 - `npm run typecheck` / `npm run check` — Type-check and lint.
+- `npm run test` — Run Vitest tests.
 
 ---
 

@@ -4,6 +4,9 @@ import Image from "next/image";
 
 import type { Flat } from "~/server/flat/domain/flat";
 
+/** Show "New" badge when flat was added within this many ms (3 days). */
+const NEW_THRESHOLD_MS = 3 * 24 * 60 * 60 * 1000;
+
 export interface FlatCardContentProps {
 	flat: Flat;
 	onReload?: (id: number) => void;
@@ -25,12 +28,24 @@ export function FlatCardContent({
 	isReloading = false,
 	isRemoving = false,
 }: FlatCardContentProps) {
+	const addedAt = new Date(flat.createdAt).getTime();
+	const isNew = Date.now() - addedAt < NEW_THRESHOLD_MS;
+
 	return (
 		<>
-			{flat.archived && (
-				<span className="mb-2 inline-block rounded bg-amber-500/20 px-2 py-0.5 font-medium text-amber-700 text-xs dark:bg-amber-500/30 dark:text-amber-400">
-					Archived
-				</span>
+			{(isNew || flat.archived) && (
+				<div className="mb-2 flex flex-wrap gap-2">
+					{isNew && (
+						<span className="inline-block rounded bg-emerald-500/20 px-2 py-0.5 font-medium text-emerald-700 text-xs dark:bg-emerald-500/30 dark:text-emerald-400">
+							New
+						</span>
+					)}
+					{flat.archived && (
+						<span className="inline-block rounded bg-amber-500/20 px-2 py-0.5 font-medium text-amber-700 text-xs dark:bg-amber-500/30 dark:text-amber-400">
+							Archived
+						</span>
+					)}
+				</div>
 			)}
 			{flat.imageUrl && (
 				<div className="relative mb-3 size-24 overflow-hidden rounded-md border border-border bg-surface sm:size-32">
