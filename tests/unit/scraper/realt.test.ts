@@ -94,3 +94,48 @@ test("scrapeRealtListing omits listedAt when createdAt is missing", async () => 
 		expect(result.data.listedAt).toBeUndefined();
 	}
 });
+
+test("scrapeRealtListing sets archived true when object.archive is 1", async () => {
+	const html = makeNextDataHtml({
+		priceRates: { "840": 80_000 },
+		priceRatesPerM2: { "840": 2000 },
+		rooms: 2,
+		address: "Минск",
+		areaTotal: 40,
+		archive: 1,
+	});
+
+	(globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+		ok: true,
+		text: () => Promise.resolve(html),
+	});
+
+	const result = await scrapeRealtListing("https://realt.by/sale/flats/111/");
+
+	expect(result.success).toBe(true);
+	if (result.success) {
+		expect(result.data.archived).toBe(true);
+	}
+});
+
+test("scrapeRealtListing sets archived false when object.archive is 0 or missing", async () => {
+	const html = makeNextDataHtml({
+		priceRates: { "840": 80_000 },
+		priceRatesPerM2: { "840": 2000 },
+		rooms: 2,
+		address: "Минск",
+		areaTotal: 40,
+	});
+
+	(globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+		ok: true,
+		text: () => Promise.resolve(html),
+	});
+
+	const result = await scrapeRealtListing("https://realt.by/sale/flats/222/");
+
+	expect(result.success).toBe(true);
+	if (result.success) {
+		expect(result.data.archived).toBe(false);
+	}
+});

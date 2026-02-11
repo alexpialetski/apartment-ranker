@@ -23,6 +23,8 @@ export interface Flat {
 	band: string | null;
 	/** Date when the flat was listed for sale (from Realt.by createdAt). */
 	listedAt: Date | null;
+	/** True when the listing is archived on Realt.by (e.g. sold). */
+	archived: boolean;
 	createdAt: Date;
 	updatedAt: Date | null;
 	deletedAt: Date | null;

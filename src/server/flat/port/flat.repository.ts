@@ -14,6 +14,7 @@ export interface FlatUpdate {
 	volatility?: number;
 	band?: string | null;
 	listedAt?: Date | null;
+	archived?: boolean;
 	deletedAt?: Date | null;
 }
 

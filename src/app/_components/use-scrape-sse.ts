@@ -6,20 +6,37 @@ import { api } from "~/trpc/react";
 
 const INITIAL_RECONNECT_MS = 1000;
 const MAX_RECONNECT_MS = 30_000;
+const INVALIDATE_DEBOUNCE_MS = 400;
 
 /**
  * Subscribes to /api/sse and invalidates flat list on scrape completion
- * so cards update in real time. Reconnects with backoff on error.
+ * so cards update in real time. Invalidations are debounced so "Rescrape all"
+ * doesn't trigger one refetch per flat. Reconnects with backoff on error.
  */
 export function useScrapeSse() {
 	const utils = api.useUtils();
 	const reconnectMsRef = useRef(INITIAL_RECONNECT_MS);
 	const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const invalidateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+		null,
+	);
 
 	useEffect(() => {
 		const url = `${window.location.origin}/api/sse`;
 		let es: EventSource | null = null;
 		let mounted = true;
+
+		const scheduleInvalidate = () => {
+			if (invalidateTimeoutRef.current) {
+				clearTimeout(invalidateTimeoutRef.current);
+			}
+			invalidateTimeoutRef.current = setTimeout(() => {
+				invalidateTimeoutRef.current = null;
+				if (!mounted) return;
+				void utils.flat.listFlats.invalidate();
+				void utils.rank.getRankedFlats.invalidate();
+			}, INVALIDATE_DEBOUNCE_MS);
+		};
 
 		const connect = () => {
 			if (!mounted) return;
@@ -38,8 +55,7 @@ export function useScrapeSse() {
 						data.type === "flat_scraping_success" ||
 						data.type === "flat_scraping_error"
 					) {
-						void utils.flat.listFlats.invalidate();
-						void utils.rank.getRankedFlats.invalidate();
+						scheduleInvalidate();
 					}
 				} catch {
 					// ignore parse errors (e.g. comment lines)
@@ -68,6 +84,10 @@ export function useScrapeSse() {
 			if (timeoutRef.current) {
 				clearTimeout(timeoutRef.current);
 				timeoutRef.current = null;
+			}
+			if (invalidateTimeoutRef.current) {
+				clearTimeout(invalidateTimeoutRef.current);
+				invalidateTimeoutRef.current = null;
 			}
 			es?.close();
 		};

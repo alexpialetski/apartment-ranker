@@ -7,6 +7,9 @@ import { createLogger } from "~/server/shared/lib/logger";
 
 const log = createLogger("sse");
 
+/** SSE is always dynamic (streaming). */
+export const dynamic = "force-dynamic";
+
 /**
  * Server-Sent Events endpoint for scrape job completion.
  * Subscribes via Redis so events from the worker (possibly another process) are received.

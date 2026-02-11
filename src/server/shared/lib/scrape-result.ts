@@ -7,6 +7,8 @@ export interface ScrapedFlatData {
 	imageUrl?: string;
 	/** ISO date string from Realt.by (e.g. createdAt). */
 	listedAt?: string;
+	/** True when the listing is archived on Realt.by (e.g. sold). */
+	archived?: boolean;
 }
 
 export type ScrapeResult =

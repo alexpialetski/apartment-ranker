@@ -65,6 +65,7 @@ export async function processScrapeJob(
 			scrapeStatus: "success",
 			band,
 			listedAt,
+			archived: result.data.archived ?? false,
 		});
 		const updated = await deps.flatRepo.findById(flatId);
 		if (updated && updated.scrapeStatus === "success") {
@@ -80,6 +81,7 @@ export async function processScrapeJob(
 				scrapeStatus: updated.scrapeStatus,
 				band: updated.band,
 				listedAt: updated.listedAt,
+				archived: updated.archived,
 			};
 			deps.eventPublisher.publishSuccess(flatId, payload);
 		}

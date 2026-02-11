@@ -22,6 +22,7 @@ export function createScrapeEventPublisher(): IScrapeEventPublisher {
 					scrapeStatus: flat.scrapeStatus,
 					band: flat.band,
 					listedAt: flat.listedAt,
+					archived: flat.archived,
 				},
 			});
 		},

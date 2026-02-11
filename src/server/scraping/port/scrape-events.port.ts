@@ -11,6 +11,7 @@ export interface ScrapeSuccessFlatPayload {
 	scrapeStatus: string;
 	band: string | null;
 	listedAt: Date | null;
+	archived: boolean;
 }
 
 export interface IScrapeEventPublisher {

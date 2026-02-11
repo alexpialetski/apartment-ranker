@@ -34,6 +34,7 @@ function rowToFlat(row: {
 	volatility: number | null;
 	band: string | null;
 	listedAt: Date | number | null;
+	archived: number;
 	createdAt: Date | number;
 	updatedAt: Date | number | null;
 	deletedAt: Date | number | null;
@@ -53,6 +54,7 @@ function rowToFlat(row: {
 		volatility: row.volatility ?? DEFAULT_VOLATILITY,
 		band: row.band,
 		listedAt: row.listedAt != null ? toDate(row.listedAt) : null,
+		archived: row.archived !== 0,
 		createdAt: toDate(row.createdAt),
 		updatedAt: row.updatedAt != null ? toDate(row.updatedAt) : null,
 		deletedAt: row.deletedAt != null ? toDate(row.deletedAt) : null,
@@ -103,9 +105,16 @@ export function createFlatRepository(
 		},
 
 		async update(id: number, data: Partial<FlatUpdate>) {
+			const setData: Record<string, unknown> = { ...data };
+			if (
+				"archived" in data &&
+				typeof (data as { archived?: boolean }).archived === "boolean"
+			) {
+				setData.archived = (data as { archived: boolean }).archived ? 1 : 0;
+			}
 			const [row] = await db
 				.update(flats)
-				.set(data as Record<string, unknown>)
+				.set(setData)
 				.where(eq(flats.id, id))
 				.returning();
 			if (!row) throw new Error("Flat not found for update");

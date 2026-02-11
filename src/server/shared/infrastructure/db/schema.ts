@@ -44,6 +44,8 @@ export const flats = createTable(
 		updatedAt: d.integer({ mode: "timestamp" }).$onUpdate(() => new Date()),
 		/** Set when flat is soft-deleted (Remove by URL). Comparisons history kept. */
 		deletedAt: d.integer({ mode: "timestamp" }),
+		/** True when the listing is archived on Realt.by (e.g. sold). */
+		archived: d.integer({ mode: "number" }).notNull().default(0),
 	}),
 	(t) => [
 		index("flat_scrape_status_idx").on(t.scrapeStatus),

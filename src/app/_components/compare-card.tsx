@@ -10,6 +10,11 @@ type Flat = RouterOutputs["flat"]["listFlats"][number];
 export function CompareCard({ flat }: { flat: Flat }) {
 	return (
 		<div className="rounded-lg border border-border bg-surface-elevated p-4 shadow-sm">
+			{flat.archived && (
+				<span className="mb-2 inline-block rounded bg-amber-500/20 px-2 py-0.5 font-medium text-amber-700 text-xs dark:bg-amber-500/30 dark:text-amber-400">
+					Archived
+				</span>
+			)}
 			{flat.imageUrl && (
 				<div className="relative mb-3 size-24 overflow-hidden rounded-md border border-border bg-surface sm:size-32">
 					<Image

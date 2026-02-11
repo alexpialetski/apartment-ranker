@@ -23,6 +23,8 @@ interface NextDataObject {
 	photos?: Array<{ url?: string; imageUrl?: string }>;
 	photo?: { url?: string };
 	imageUrl?: string;
+	/** 1 when listing is archived on Realt.by (e.g. sold). */
+	archive?: number;
 	[key: string]: unknown;
 }
 
@@ -119,6 +121,9 @@ export async function scrapeRealtListing(url: string): Promise<ScrapeResult> {
 				})()
 			: undefined;
 
+	// Realt.by sets archive: 1 when the listing is archived (e.g. sold)
+	const archived = obj.archive === 1;
+
 	return {
 		success: true,
 		data: {
@@ -129,6 +134,7 @@ export async function scrapeRealtListing(url: string): Promise<ScrapeResult> {
 			...(areaTotal != null && areaTotal > 0 && { area: areaTotal }),
 			...(typeof imageUrl === "string" && imageUrl && { imageUrl }),
 			...(listedAt != null && { listedAt }),
+			archived,
 		},
 	};
 }

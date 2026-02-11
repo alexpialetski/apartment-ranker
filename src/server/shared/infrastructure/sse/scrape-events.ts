@@ -27,6 +27,7 @@ export type ScrapeEvent =
 				scrapeStatus: string;
 				band: string | null;
 				listedAt: Date | null;
+				archived: boolean;
 			};
 	  }
 	| {
